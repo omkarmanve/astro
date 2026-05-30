@@ -18,11 +18,18 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 
 import AstrologerDashboard from "./pages/astrologer/AstrologerDashboard";
 
+import Profile from "./pages/astrologer/Profile";
+
+import MyChats from "./pages/astrologer/MyChats";
+
+import Earnings from "./pages/astrologer/Earnings";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
 
-  const { user } = useContext(AuthContext);
+  const { user } =
+    useContext(AuthContext);
 
   return (
 
@@ -30,21 +37,23 @@ function App() {
 
       <Routes>
 
-        {/* Home Page */}
+        {/* HOME */}
 
         <Route
           path="/"
           element={<Home />}
         />
 
-        {/* Login Page */}
+
+        {/* LOGIN */}
 
         <Route
           path="/login"
           element={<Login />}
         />
 
-        {/* User Dashboard */}
+
+        {/* USER DASHBOARD */}
 
         <Route
           path="/dashboard"
@@ -58,7 +67,8 @@ function App() {
           }
         />
 
-        {/* Admin Dashboard */}
+
+        {/* ADMIN DASHBOARD */}
 
         <Route
           path="/admin"
@@ -72,7 +82,8 @@ function App() {
           }
         />
 
-        {/* Astrologer Dashboard */}
+
+        {/* ASTROLOGER DASHBOARD */}
 
         <Route
           path="/astrologer"
@@ -84,7 +95,32 @@ function App() {
               <AstrologerDashboard />
             </ProtectedRoute>
           }
-        />
+        >
+
+          {/* PROFILE */}
+
+          <Route
+            path="profile"
+            element={<Profile />}
+          />
+
+
+          {/* CHATS */}
+
+          <Route
+            path="chats"
+            element={<MyChats />}
+          />
+
+
+          {/* EARNINGS */}
+
+          <Route
+            path="earnings"
+            element={<Earnings />}
+          />
+
+        </Route>
 
       </Routes>
 

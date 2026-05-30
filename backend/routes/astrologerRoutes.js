@@ -1,14 +1,33 @@
-const express=require("express");
+import express from "express";
 
-const router=express.Router();
+import {
+  updateProfile,
+  getProfile,
+  getAllAstrologers,
+} from "../controllers/astrologerController.js";
 
-const {
-getAstrologers,
-createAstrologer
-}=require("../controllers/astrologerController");
+import authMiddleware from "../middleware/authMiddleware.js";
 
-router.get("/",getAstrologers);
+import upload from "../middleware/uploadMiddleware.js";
 
-router.post("/",createAstrologer);
+const router = express.Router();
 
-module.exports=router;
+router.get(
+  "/all",
+  getAllAstrologers
+);
+
+router.get(
+  "/profile",
+  authMiddleware,
+  getProfile
+);
+
+router.put(
+  "/profile",
+  authMiddleware,
+  upload.single("profileImage"),
+  updateProfile
+);
+
+export default router;

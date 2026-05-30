@@ -1,13 +1,62 @@
-const router=require("express").Router()
+import express from "express";
 
-router.get("/",(req,res)=>{
+import Chat from "../models/Chat.js";
 
-res.json({
+const router = express.Router();
 
-message:"Chat API"
+router.post(
+  "/start-chat",
+  async (req, res) => {
+    try {
+      const { userId, astrologerId } =
+        req.body;
 
-})
+      let chat = await Chat.findOne({
+        userId,
+        astrologerId,
+      });
 
-})
+      if (!chat) {
+        chat = await Chat.create({
+          userId,
+          astrologerId,
+          messages: [],
+        });
+      }
 
-module.exports=router
+      res.json(chat);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  }
+);
+
+router.post(
+  "/send-message",
+  async (req, res) => {
+    try {
+      const { chatId, sender, text } =
+        req.body;
+
+      const chat =
+        await Chat.findById(chatId);
+
+      chat.messages.push({
+        sender,
+        text,
+      });
+
+      await chat.save();
+
+      res.json(chat);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  }
+);
+
+export default router;

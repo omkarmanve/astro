@@ -1,49 +1,53 @@
-const jwt=require("jsonwebtoken")
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
-const User=require("../models/User")
+const authMiddleware = async (
+  req,
+  res,
+  next
+) => {
+  let token;
 
-const protect=async(req,res,next)=>{
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith(
+      "Bearer"
+    )
+  ) {
+    token =
+      req.headers.authorization.split(
+        " "
+      )[1];
 
-let token
+    try {
+      const decoded =
+        jwt.verify(
+          token,
+          process.env.JWT_SECRET
+        );
 
-if(
+      req.user =
+        await User.findById(
+          decoded.id
+        );
 
-req.headers.authorization &&
+      next();
+    } catch (error) {
+      return res
+        .status(401)
+        .json({
+          message:
+            "Not authorized",
+        });
+    }
+  } else {
+    return res
+      .status(401)
+      .json({
+        message:
+          "No token",
+      });
+  }
+};
 
-req.headers.authorization.startsWith("Bearer")
-
-){
-
-token=req.headers.authorization.split(" ")[1]
-
-try{
-
-const decoded=jwt.verify(
-
-token,
-
-process.env.JWT_SECRET
-
-)
-
-req.user=await User.findById(
-
-decoded.id
-
-)
-
-next()
-
-}
-catch{
-
-res.status(401)
-
-throw new Error("Not authorized")
-}
-
-}
-
-}
-
-module.exports={protect}
+export default authMiddleware;
