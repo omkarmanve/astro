@@ -1,21 +1,34 @@
-const mongoose=require("mongoose")
+import mongoose from "mongoose";
 
-const chatSchema=new mongoose.Schema({
+const messageSchema = new mongoose.Schema({
+  sender: String,
 
-userId:{
-type:mongoose.Schema.Types.ObjectId,
-ref:"User"
-},
+  text: String,
 
-astrologerId:{
-type:mongoose.Schema.Types.ObjectId,
-ref:"User"
-},
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
 
-message:String,
+const chatSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
 
-sender:String
+    astrologerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Astrologer",
+    },
 
-},{timestamps:true})
+    messages: [messageSchema],
+  },
+  { timestamps: true }
+);
 
-module.exports=mongoose.model("Chat",chatSchema)
+export default mongoose.model(
+  "Chat",
+  chatSchema
+);

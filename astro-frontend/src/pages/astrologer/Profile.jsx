@@ -1,135 +1,153 @@
 import { useState } from "react";
-import API from "../../services/api";
+import axios from "axios";
 
 function Profile() {
+  const [formData, setFormData] = useState({
+    name: "",
+    bio: "",
+    experience: "",
+  });
 
-const userId=localStorage.getItem("userId");
+  const [image, setImage] = useState(null);
 
-const [form,setForm]=useState({
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-name:"",
-age:"",
-experience:"",
-expertise:"",
-image:""
+    const data = new FormData();
 
-});
+    data.append("name", formData.name);
+    data.append("bio", formData.bio);
+    data.append("experience", formData.experience);
 
-const handleChange=(e)=>{
+    if (image) {
+      data.append("profileImage", image);
+    }
 
-setForm({
+    try {
+      const token =
+        localStorage.getItem("token");
 
-...form,
-[e.target.name]:e.target.value
+      const res = await axios.put(
+        "http://localhost:5000/api/astrologer/profile",
+        data,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-})
+      alert("Profile Updated");
 
-}
+      console.log(res.data);
+    } catch (error) {
+      console.log(error);
+      alert("Update Failed");
+    }
+  };
 
-const handleSubmit=async(e)=>{
+  return (
+    <div className="max-w-4xl mx-auto p-6">
 
-e.preventDefault();
+      {/* Preview Card */}
 
-try{
+      <div className="bg-zinc-900 text-white p-6 rounded-xl mb-6 border border-zinc-800">
 
-const response=await API.put(
+        {image && (
+          <img
+            src={URL.createObjectURL(image)}
+            alt=""
+            className="w-28 h-28 rounded-full object-cover mb-4"
+          />
+        )}
 
-`/users/update/${userId}`,
+        {formData.name && (
+          <h2 className="text-2xl font-bold">
+            {formData.name}
+          </h2>
+        )}
 
-form
+        {formData.bio && (
+          <p className="text-zinc-400 mt-2">
+            {formData.bio}
+          </p>
+        )}
 
-);
+        {formData.experience && (
+          <p className="text-yellow-400 mt-2">
+            {formData.experience} Years Experience
+          </p>
+        )}
 
-alert("Profile Updated Successfully");
+      </div>
 
-console.log(response.data);
+      {/* Form */}
 
-}catch(error){
+      <form
+        onSubmit={handleSubmit}
+        className="bg-zinc-900 p-6 rounded-xl border border-zinc-800 space-y-4"
+      >
+        <h2 className="text-2xl font-bold text-white">
+          Update Profile
+        </h2>
 
-console.log(error);
+        <input
+          type="text"
+          placeholder="Name"
+          value={formData.name}
+          className="w-full p-3 rounded-lg bg-zinc-800 text-white outline-none"
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              name: e.target.value,
+            })
+          }
+        />
 
-alert("Error updating profile");
+        <textarea
+          placeholder="Bio"
+          value={formData.bio}
+          rows="4"
+          className="w-full p-3 rounded-lg bg-zinc-800 text-white outline-none"
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              bio: e.target.value,
+            })
+          }
+        />
 
-}
+        <input
+          type="number"
+          placeholder="Experience (Years)"
+          value={formData.experience}
+          className="w-full p-3 rounded-lg bg-zinc-800 text-white outline-none"
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              experience: e.target.value,
+            })
+          }
+        />
 
-}
+        <input
+          type="file"
+          className="w-full text-white"
+          onChange={(e) =>
+            setImage(e.target.files[0])
+          }
+        />
 
-return(
+        <button
+          type="submit"
+          className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 rounded-lg"
+        >
+          Update Profile
+        </button>
+      </form>
 
-<div style={{
-
-maxWidth:"500px",
-margin:"40px auto",
-padding:"20px"
-
-}}>
-
-<h1>Astrologer Profile</h1>
-
-<form onSubmit={handleSubmit}>
-
-<input
-type="text"
-name="name"
-placeholder="Enter Name"
-value={form.name}
-onChange={handleChange}
-/>
-
-<br/><br/>
-
-<input
-type="number"
-name="age"
-placeholder="Enter Age"
-value={form.age}
-onChange={handleChange}
-/>
-
-<br/><br/>
-
-<input
-type="text"
-name="experience"
-placeholder="Experience"
-value={form.experience}
-onChange={handleChange}
-/>
-
-<br/><br/>
-
-<input
-type="text"
-name="expertise"
-placeholder="Expertise"
-value={form.expertise}
-onChange={handleChange}
-/>
-
-<br/><br/>
-
-<input
-type="text"
-name="image"
-placeholder="Image URL"
-value={form.image}
-onChange={handleChange}
-/>
-
-<br/><br/>
-
-<button type="submit">
-
-Save Profile
-
-</button>
-
-</form>
-
-</div>
-
-)
-
+    </div>
+  );
 }
 
 export default Profile;
